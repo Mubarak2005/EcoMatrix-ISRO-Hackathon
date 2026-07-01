@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-navy-950 text-slate-200 font-body antialiased;
+  background-image: radial-gradient(circle at 20% 0%, rgba(34,211,238,0.08), transparent 40%),
+    radial-gradient(circle at 80% 20%, rgba(52,211,153,0.06), transparent 40%);
+  background-attachment: fixed;
+}
+
+
+
+.glass {
+  @apply bg-navy-850/60 backdrop-blur-xl border border-cyan-400/10;
+}
+
+
