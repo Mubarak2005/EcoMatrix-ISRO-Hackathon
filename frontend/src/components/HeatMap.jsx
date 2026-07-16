@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { MapContainer, TileLayer, GeoJSON, useMap } from "react-leaflet";
+import L from "leaflet";
 
 function getColor(temp) {
-    if (temp >= 50) return "#d73027";
-    if (temp >= 45) return "#fc8d59";
-    if (temp >= 40) return "#fee08b";
-    if (temp >= 35) return "#91cf60";
-    return "#4575b4";
+  if (temp >= 50) return "#d73027";
+  if (temp >= 45) return "#fc8d59";
+  if (temp >= 40) return "#fee08b";
+  if (temp >= 35) return "#91cf60";
+  return "#4575b4";
 }
 
 function MapUpdater({ center, geojson }) {
@@ -15,7 +16,14 @@ function MapUpdater({ center, geojson }) {
   useEffect(() => {
     if (geojson?.features?.length > 0) {
       const layer = L.geoJSON(geojson);
-      map.fitBounds(layer.getBounds());
+      const bounds = layer.getBounds();
+
+      if (bounds.isValid()) {
+        map.fitBounds(bounds, {
+          padding: [25, 25],
+          maxZoom: 13,
+        });
+      }
     } else {
       map.setView(center, 12);
     }
@@ -25,34 +33,32 @@ function MapUpdater({ center, geojson }) {
 }
 
 export default function HeatMap() {
-  const [cityData, setCityData] = useState([]);
-  const [hotspotGeojson, setHotspotGeojson] = useState(null);
+  const [analysis, setAnalysis] = useState(null);
 
   useEffect(() => {
     const loadData = () => {
-      const savedCityData = JSON.parse(localStorage.getItem("cityData")) || [];
-      const savedGeojson =
-        JSON.parse(localStorage.getItem("hotspotGeojson")) || null;
-
-      setCityData(savedCityData);
-      setHotspotGeojson(savedGeojson);
+      try {
+        const savedAnalysis = JSON.parse(localStorage.getItem("analysis"));
+        setAnalysis(savedAnalysis);
+      } catch {
+        setAnalysis(null);
+      }
     };
 
     loadData();
 
-    window.addEventListener("cityDataUpdated", loadData);
-    window.addEventListener("hotspotGeojsonUpdated", loadData);
+    window.addEventListener("analysisUpdated", loadData);
 
     return () => {
-      window.removeEventListener("cityDataUpdated", loadData);
-      window.removeEventListener("hotspotGeojsonUpdated", loadData);
+      window.removeEventListener("analysisUpdated", loadData);
     };
   }, []);
 
-  const center =
-    cityData.length > 0
-      ? [Number(cityData[0].latitude), Number(cityData[0].longitude)]
-      : [22.3072, 73.1812];
+  const hotspotGeojson = analysis?.geojson || null;
+
+  const center = analysis?.center
+    ? [Number(analysis.center.lat), Number(analysis.center.lng)]
+    : [22.3072, 73.1812];
 
   return (
     <div className="rounded-2xl overflow-hidden border border-cyan-400/10 h-[420px] sm:h-[480px] relative z-0">
@@ -73,18 +79,25 @@ export default function HeatMap() {
           <GeoJSON
             key={JSON.stringify(hotspotGeojson)}
             data={hotspotGeojson}
-            style={(feature) => ({
-              fillColor: getColor(Number(feature.properties.temperature)),
-              color: "#ffffff",
-              weight: 1,
-              fillOpacity: 0.65,
-            })}
+            style={(feature) => {
+              const temp = Number(feature?.properties?.temperature || 0);
+
+              return {
+                fillColor: getColor(temp),
+                color: "#ffffff",
+                weight: 0.6,
+                fillOpacity: 0.65,
+              };
+            }}
             onEachFeature={(feature, layer) => {
-              const temp = Number(feature.properties.temperature).toFixed(2);
+              const props = feature.properties || {};
+              const temp = Number(props.temperature || 0).toFixed(2);
+              const risk = props.risk || "Unknown";
 
               layer.bindPopup(`
                 <b>Hotspot Zone</b><br/>
-                Temperature: ${temp}°C
+                Temperature: ${temp}°C<br/>
+                Risk: ${risk}
               `);
             }}
           />

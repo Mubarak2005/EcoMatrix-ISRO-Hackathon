@@ -16,6 +16,7 @@ import HotspotTable from "../components/HotspotTable.jsx";
 // import { lstStats } from "../data/mockData.js";
 import FindCity from "../components/FindCity.jsx";
 import { useCityData } from "../context/CityDataContext";
+import HeatAnalytics from '../components/HeatAnalytics';
 
 export default function Dashboard() {
   const { cityData } = useCityData();
@@ -48,6 +49,7 @@ export default function Dashboard() {
             </h2>
           </div>
           <HeatMap />
+          <HeatAnalytics />
           {/* <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-10">
             <StatCard
               icon={Thermometer}

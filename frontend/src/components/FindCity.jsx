@@ -85,7 +85,7 @@ export default function FindCity() {
         <div className="flex gap-4">
           <input
             type="text"
-            placeholder="Vadodara"
+            placeholder="Example: Vadodara"
             value={city}
             onChange={(e) => setCity(e.target.value)}
             className="flex-1 bg-slate-800 rounded-lg px-4 py-3 outline-none border border-slate-700 focus:border-cyan-400"
