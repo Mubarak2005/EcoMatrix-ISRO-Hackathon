@@ -25,6 +25,9 @@ EE_PROJECT_ID = os.getenv(
 
 EE_PRIVATE_KEY = os.getenv("EE_PRIVATE_KEY")
 
+if EE_PRIVATE_KEY:
+    EE_PRIVATE_KEY = EE_PRIVATE_KEY.replace("\\n", "\n")
+
 try:
     if EE_PRIVATE_KEY:
         # Render: use private key from environment variable
