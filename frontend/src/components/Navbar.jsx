@@ -21,7 +21,7 @@ export default function Navbar() {
         <NavLink to="/" className="flex items-center gap-2.5 group">
           
           <span className="font-display font-700 text-lg tracking-tight text-white">
-            Eco<span className="text-gradient">Matrix</span>
+            Techno<span className="text-gradient">Spark</span>
           </span>
         </NavLink>
 

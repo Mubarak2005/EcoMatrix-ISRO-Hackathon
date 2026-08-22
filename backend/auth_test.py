@@ -1,12 +1,13 @@
-# import ee
-
-# ee.Authenticate(auth_mode="notebook")
-# ee.Initialize(project="stunning-saga-413812")
-
-# print("Earth Engine authenticated successfully")
-
 import ee
 
-ee.Initialize(project="stunning-saga-413812")
+service_account = "ecomatrix@stunning-saga-413812.iam.gserviceaccount.com"
 
-print(ee.ImageCollection("LANDSAT/LC08/C02/T1_L2").limit(1).size().getInfo())
+credentials = ee.ServiceAccountCredentials(
+    service_account,
+    "service-account.json"
+)
+
+ee.Initialize(
+    credentials=credentials,
+    project="stunning-saga-413812"
+)

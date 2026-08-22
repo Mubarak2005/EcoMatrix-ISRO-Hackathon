@@ -53,8 +53,8 @@ export default function Home() {
     <div>
       <div className="relative h-screen flex items-center justify-center">
         <h1 className="h-full w-1/2 text-4xl flex justify-center items-center text-center font-display font-bold">
-          Urban Heat Mitigation and cooling strategies via Artificial
-          Intelligence and Machine Learning (AIML)
+          AI-Driven Urban Heat Risk Assessment and Optimization of Cooling Strategies for Climate-Resilient Cities
+
         </h1>
       </div>
     </div>

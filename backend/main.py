@@ -11,13 +11,27 @@ from fastapi.middleware.cors import CORSMiddleware
 # Earth Engine initialization
 # ---------------------------------------------------------
 
-try:
-    ee.Initialize(project="stunning-saga-413812")
-except Exception as exc:
-    raise RuntimeError(
-        "Failed to initialize Google Earth Engine. "
-        "Run 'earthengine authenticate' and verify your project ID."
-    ) from exc
+import ee
+
+service_account = "ecomatrix@stunning-saga-413812.iam.gserviceaccount.com"
+
+credentials = ee.ServiceAccountCredentials(
+    service_account,
+    "service-account.json"
+)
+
+ee.Initialize(
+    credentials=credentials,
+    project="stunning-saga-413812"
+)
+
+# try:
+#     ee.Initialize(project="stunning-saga-413812")
+# except Exception as exc:
+#     raise RuntimeError(
+#         "Failed to initialize Google Earth Engine. "
+#         "Run 'earthengine authenticate' and verify your project ID."
+#     ) from exc
 
 
 # ---------------------------------------------------------
