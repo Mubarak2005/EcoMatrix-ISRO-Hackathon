@@ -39,7 +39,7 @@ ee.Initialize(
 # ---------------------------------------------------------
 
 app = FastAPI(
-    title="EcoMatrix Urban Heat API",
+    title="TechnoSpark Urban Heat API",
     version="1.0.0",
 )
 
