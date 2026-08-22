@@ -11,19 +11,30 @@ from fastapi.middleware.cors import CORSMiddleware
 # Earth Engine initialization
 # ---------------------------------------------------------
 
-import ee
+SERVICE_ACCOUNT = "ecomatrix@stunning-saga-413812.iam.gserviceaccount.com"
+SERVICE_ACCOUNT_KEY_FILE = "service-account.json"
+EE_PROJECT_ID = "stunning-saga-413812"
 
-service_account = "ecomatrix@stunning-saga-413812.iam.gserviceaccount.com"
+try:
+    credentials = ee.ServiceAccountCredentials(
+        SERVICE_ACCOUNT,
+        SERVICE_ACCOUNT_KEY_FILE,
+    )
 
-credentials = ee.ServiceAccountCredentials(
-    service_account,
-    "service-account.json"
-)
+    ee.Initialize(
+        credentials=credentials,
+        project=EE_PROJECT_ID,
+    )
 
-ee.Initialize(
-    credentials=credentials,
-    project="stunning-saga-413812"
-)
+    print("Google Earth Engine initialized successfully.")
+
+except Exception as exc:
+    raise RuntimeError(
+        "Failed to initialize Google Earth Engine. "
+        "Make sure service-account.json exists in the backend folder, "
+        "the service account has access to the Earth Engine project, "
+        "and the Earth Engine API is enabled."
+    ) from exc
 
 # try:
 #     ee.Initialize(project="stunning-saga-413812")
