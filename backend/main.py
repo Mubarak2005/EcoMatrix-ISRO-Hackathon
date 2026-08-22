@@ -12,7 +12,6 @@ from fastapi.middleware.cors import CORSMiddleware
 # ---------------------------------------------------------
 
 import os
-import json
 
 SERVICE_ACCOUNT = os.getenv(
     "EE_SERVICE_ACCOUNT",
@@ -24,25 +23,20 @@ EE_PROJECT_ID = os.getenv(
     "stunning-saga-413812",
 )
 
+EE_PRIVATE_KEY = os.getenv("EE_PRIVATE_KEY")
+
 try:
-    # Render: credentials are provided through environment variable
-    EE_PRIVATE_KEY_JSON = os.getenv("EE_PRIVATE_KEY_JSON")
-
-    if EE_PRIVATE_KEY_JSON:
-        service_account_info = json.loads(EE_PRIVATE_KEY_JSON)
-
-        credentials = ee.ServiceAccountCredentials(
-            service_account,
-            key_data=service_account_info["private_key"],
-        )
-
-    # Local: use service-account.json
-    else:
-        SERVICE_ACCOUNT_KEY_FILE = "service-account.json"
-
+    if EE_PRIVATE_KEY:
+        # Render: use private key from environment variable
         credentials = ee.ServiceAccountCredentials(
             SERVICE_ACCOUNT,
-            SERVICE_ACCOUNT_KEY_FILE,
+            key_data=EE_PRIVATE_KEY,
+        )
+    else:
+        # Local development: use service-account.json
+        credentials = ee.ServiceAccountCredentials(
+            SERVICE_ACCOUNT,
+            "service-account.json",
         )
 
     ee.Initialize(
@@ -55,8 +49,8 @@ try:
 except Exception as exc:
     raise RuntimeError(
         "Failed to initialize Google Earth Engine. "
-        "Check the service account credentials, "
-        "Earth Engine project ID, and Earth Engine API access."
+        "Check EE_SERVICE_ACCOUNT, EE_PROJECT_ID, "
+        "EE_PRIVATE_KEY, and Earth Engine access."
     ) from exc
 
 # try:
