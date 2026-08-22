@@ -11,15 +11,39 @@ from fastapi.middleware.cors import CORSMiddleware
 # Earth Engine initialization
 # ---------------------------------------------------------
 
-SERVICE_ACCOUNT = "ecomatrix@stunning-saga-413812.iam.gserviceaccount.com"
-SERVICE_ACCOUNT_KEY_FILE = "service-account.json"
-EE_PROJECT_ID = "stunning-saga-413812"
+import os
+import json
+
+SERVICE_ACCOUNT = os.getenv(
+    "EE_SERVICE_ACCOUNT",
+    "ecomatrix@stunning-saga-413812.iam.gserviceaccount.com",
+)
+
+EE_PROJECT_ID = os.getenv(
+    "EE_PROJECT_ID",
+    "stunning-saga-413812",
+)
 
 try:
-    credentials = ee.ServiceAccountCredentials(
-        SERVICE_ACCOUNT,
-        SERVICE_ACCOUNT_KEY_FILE,
-    )
+    # Render: credentials are provided through environment variable
+    EE_PRIVATE_KEY_JSON = os.getenv("EE_PRIVATE_KEY_JSON")
+
+    if EE_PRIVATE_KEY_JSON:
+        service_account_info = json.loads(EE_PRIVATE_KEY_JSON)
+
+        credentials = ee.ServiceAccountCredentials(
+            service_account,
+            key_data=service_account_info["private_key"],
+        )
+
+    # Local: use service-account.json
+    else:
+        SERVICE_ACCOUNT_KEY_FILE = "service-account.json"
+
+        credentials = ee.ServiceAccountCredentials(
+            SERVICE_ACCOUNT,
+            SERVICE_ACCOUNT_KEY_FILE,
+        )
 
     ee.Initialize(
         credentials=credentials,
@@ -31,9 +55,8 @@ try:
 except Exception as exc:
     raise RuntimeError(
         "Failed to initialize Google Earth Engine. "
-        "Make sure service-account.json exists in the backend folder, "
-        "the service account has access to the Earth Engine project, "
-        "and the Earth Engine API is enabled."
+        "Check the service account credentials, "
+        "Earth Engine project ID, and Earth Engine API access."
     ) from exc
 
 # try:
